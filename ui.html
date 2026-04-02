@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Symmetry</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-bg: #1E1E1E;
+            --color-bg-secondary: #2C2C2C;
+            --color-bg-hover: #383838;
+            --color-text: #FFFFFF;
+            --color-text-secondary: #AAAAAA;
+            --color-primary: #FFFFFF;
+            --color-border: #333333;
+            --color-accent: #18A0FB;
+            --font-stack: 'Inter', sans-serif;
+            --font-size-base: 11px;
+            --font-size-header: 12px;
+            --font-size-title: 12px;
+            --spacing-unit: 8px;
+            --radius-btn: 6px;
+        }
+        * { box-sizing: border-box; }
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-stack);
+            font-size: var(--font-size-base);
+            color: var(--color-text);
+            background-color: var(--color-bg);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        button { border: none; background: none; font-family: inherit; font-size: inherit; cursor: pointer; outline: none; color: inherit; padding: 0; }
+        .app-container { display: flex; flex-direction: column; height: 100vh; flex: 1; }
+        .header { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 16px; border-bottom: 1px solid var(--color-border); flex-shrink: 0; background: var(--color-bg); z-index: 10; }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .header-title { font-weight: 600; font-size: var(--font-size-header); letter-spacing: -0.01em; }
+        .icon-btn { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-btn); color: var(--color-text-secondary); transition: color 0.2s, background-color 0.2s; }
+        .icon-btn:hover { color: var(--color-text); background-color: var(--color-bg-hover); }
+        .toggle-container { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--color-text-secondary); cursor: pointer; }
+        .toggle-switch { position: relative; width: 28px; height: 16px; border-radius: 12px; background-color: var(--color-bg-hover); transition: background-color 0.2s; }
+        .toggle-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background-color: var(--color-text-secondary); transition: transform 0.2s; }
+        .toggle-input { display: none; }
+        .toggle-input:checked+.toggle-switch { background-color: var(--color-text); }
+        .toggle-input:checked+.toggle-switch::after { transform: translateX(12px); background-color: var(--color-bg); }
+        #scroll-container { flex: 1; overflow-y: auto; padding: 8px 0; }
+        .view-content { height: 100%; display: flex; flex-direction: column; }
+        .hidden { display: none !important; }
+        .collection-item { padding: 12px 16px; border-bottom: 1px solid var(--color-border); cursor: pointer; transition: background-color 0.1s; }
+        .collection-item:hover { background-color: var(--color-bg-secondary); }
+        .collection-item.active { background-color: rgba(255, 255, 255, 0.03); }
+        .item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .item-title { font-weight: 500; font-size: var(--font-size-title); }
+        .item-tag { font-size: 9px; color: var(--color-text-secondary); background: var(--color-bg-hover); padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+        .page-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+        .chip { font-size: 10px; color: var(--color-text-secondary); background: rgba(255, 255, 255, 0.05); padding: 2px 6px; border-radius: 4px; }
+        .create-screen-content { padding: 16px; display: flex; flex-direction: column; height: 100%; }
+        .create-input { width: 100%; background: var(--color-bg-secondary); border: 1px solid var(--color-border); color: white; border-radius: 4px; padding: 10px 12px; margin-top: 16px; outline: none; font-size: 12px; }
+        .create-input:focus { border-color: var(--color-accent); }
+        .create-actions { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 16px; }
+        .btn-confirm { background: var(--color-accent); color: white; padding: 12px; border-radius: 6px; font-weight: 600; text-align: center; }
+        .btn-cancel { border: 1px solid var(--color-border); padding: 12px; border-radius: 6px; text-align: center; color: var(--color-text-secondary); }
+        #footer { padding: 16px; background: var(--color-bg); border-top: 1px solid var(--color-border); flex-shrink: 0; }
+        .btn-primary-capture { display: block; width: 100%; padding: 12px; background: var(--color-text); color: var(--color-bg); font-weight: 600; border-radius: var(--radius-btn); font-size: 11px; text-align: center; transition: opacity 0.2s; }
+        .btn-primary-capture:hover { opacity: 0.9; }
+        #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #333333; color: white; padding: 8px 16px; border-radius: 6px; font-size: 11px; opacity: 0; pointer-events: none; transition: opacity 0.2s, bottom 0.2s; z-index: 100; white-space: nowrap; }
+        #toast.show { opacity: 1; bottom: 32px; }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <header class="header">
+            <div class="header-left">
+                <button id="btn-back" class="icon-btn hidden">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M10 4L6 8L10 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </button>
+                <span class="header-title" id="header-title">Symmetry</span>
+                <label class="toggle-container" id="toggle-std-container">
+                    <input type="checkbox" id="toggle-std" class="toggle-input">
+                    <div class="toggle-switch"></div>
+                    <span>Only mine</span>
+                </label>
+            </div>
+            <button id="btn-about" class="icon-btn">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M8 12.5C10.4853 12.5 12.5 10.4853 12.5 8C12.5 5.51472 10.4853 3.5 8 3.5C5.51472 3.5 3.5 5.51472 3.5 8C3.5 10.4853 5.51472 12.5 8 12.5Z" stroke="currentColor" stroke-width="1.5" />
+                    <path d="M8 6V8M8 10H8.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+            </button>
+        </header>
+
+        <div id="scroll-container">
+            <main id="view-list" class="view-content">
+                <div id="collection-list"></div>
+            </main>
+
+            <main id="view-create" class="view-content hidden">
+                <div class="create-screen-content">
+                    <div style="font-weight:600; font-size:14px;">Nueva librería</div>
+                    <div style="color:var(--color-text-secondary); margin-top:4px; font-size:11px;">Captura la estructura actual de páginas de este archivo.</div>
+                    <input type="text" id="input-new-lib-name" class="create-input" placeholder="Nombre de la librería...">
+                    <div class="create-actions">
+                        <button id="btn-confirm-create" class="btn-confirm">Capturar ahora</button>
+                        <button id="btn-cancel-create" class="btn-cancel">Cancelar</button>
+                    </div>
+                </div>
+            </main>
+
+            <main id="view-about" class="view-content hidden">
+                <div style="padding:32px; text-align:center;">
+                    <div style="font-size:20px; font-weight:600; letter-spacing:-0.02em;">Symmetry</div>
+                    <p style="color:var(--color-text-secondary); margin-top:8px;">Maintain order, stay focused.</p>
+                    <div style="margin-top:24px; font-size:10px; color:var(--color-text-secondary);">Version 2.3.23</div>
+                </div>
+            </main>
+        </div>
+
+        <footer id="footer"></footer>
+    </div>
+
+    <div id="toast">Message</div>
+
+    <script>
+        let collections = [];
+        let currentStatus = 'none';
+        let activeCollectionId = null;
+        let showOnlyMine = false;
+
+        const elList = document.getElementById('collection-list');
+        const elFooter = document.getElementById('footer');
+        const toast = document.getElementById('toast');
+
+        window.onmessage = (event) => {
+            const msg = event.data.pluginMessage;
+            if (!msg || msg.type !== 'update-state' || !msg.payload) return;
+            collections = msg.payload.collections || [];
+            currentStatus = msg.payload.status || 'none';
+            activeCollectionId = msg.payload.activeCollectionId || null;
+            render();
+        };
+
+        function render() {
+            if (!elList) return;
+            elList.innerHTML = '';
+            const filtered = collections.filter(c => showOnlyMine ? !c.isStandard : true);
+            filtered.forEach(col => {
+                const isMatched = activeCollectionId === col.id && currentStatus !== 'modified';
+                const div = document.createElement('div');
+                div.className = `collection-item ${isMatched ? 'active' : ''}`;
+                div.innerHTML = `
+                    <div class="item-header">
+                        <span class="item-title">${col.name}</span>
+                        ${col.isStandard ? '<span class="item-tag">Base</span>' : ''}
+                    </div>
+                    <div class="page-chips">
+                        ${col.pages.slice(0, 3).map(p => `<span class="chip">${p}</span>`).join('')}
+                        ${col.pages.length > 3 ? `<span class="chip">+${col.pages.length - 3}</span>` : ''}
+                    </div>
+                `;
+                div.onclick = () => {
+                    parent.postMessage({ pluginMessage: { type: 'apply-collection', payload: col } }, '*');
+                    showToast('Applying structure...');
+                };
+                elList.appendChild(div);
+            });
+            renderFooter();
+        }
+
+        function renderFooter() {
+            if (!elFooter) return;
+            elFooter.innerHTML = '';
+            if (currentStatus === 'none' || currentStatus === 'synced') {
+                elFooter.classList.add('hidden');
+                return;
+            }
+            elFooter.classList.remove('hidden');
+            const btn = document.createElement('button');
+            btn.className = 'btn-primary-capture';
+            if (currentStatus === 'new') {
+                btn.innerText = 'Capture Layer Library';
+                btn.onclick = () => switchView('create');
+            } else if (currentStatus === 'modified') {
+                const activeCol = collections.find(c => c.id === activeCollectionId);
+                btn.innerText = `Update ${activeCol ? activeCol.name : 'Library'}`;
+                btn.onclick = () => {
+                    parent.postMessage({ pluginMessage: { type: 'update-collection', payload: { id: activeCollectionId } } }, '*');
+                    showToast('Updating...');
+                };
+            }
+            elFooter.appendChild(btn);
+        }
+
+        function switchView(view) {
+            const views = ['view-list', 'view-create', 'view-about'];
+            views.forEach(v => document.getElementById(v).classList.add('hidden'));
+            document.getElementById('btn-back').classList.add('hidden');
+            document.getElementById('toggle-std-container').classList.remove('hidden');
+            document.getElementById('header-title').innerText = 'Symmetry';
+            if (view === 'list') {
+                document.getElementById('view-list').classList.remove('hidden');
+                renderFooter();
+            } else if (view === 'create') {
+                document.getElementById('view-create').classList.remove('hidden');
+                document.getElementById('btn-back').classList.remove('hidden');
+                document.getElementById('toggle-std-container').classList.add('hidden');
+                document.getElementById('header-title').innerText = 'Nueva librería';
+                document.getElementById('footer').classList.add('hidden');
+                const input = document.getElementById('input-new-lib-name');
+                setTimeout(() => input.focus(), 100);
+            } else if (view === 'about') {
+                document.getElementById('view-about').classList.remove('hidden');
+                document.getElementById('btn-back').classList.remove('hidden');
+                document.getElementById('header-title').innerText = 'About Symmetry';
+                document.getElementById('footer').classList.add('hidden');
+            }
+        }
+
+        document.getElementById('btn-back').onclick = () => switchView('list');
+        document.getElementById('btn-about').onclick = () => switchView('about');
+        document.getElementById('toggle-std').onchange = (e) => {
+            showOnlyMine = e.target.checked;
+            render();
+        };
+        document.getElementById('btn-cancel-create').onclick = () => switchView('list');
+        document.getElementById('btn-confirm-create').onclick = () => {
+            const val = document.getElementById('input-new-lib-name').value.trim();
+            if (val) {
+                parent.postMessage({ pluginMessage: { type: 'create-collection', payload: { name: val } } }, '*');
+                switchView('list');
+                showToast('Capturing...');
+            }
+        };
+
+        function showToast(msg) {
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+    </script>
+</body>
+
+</html>
